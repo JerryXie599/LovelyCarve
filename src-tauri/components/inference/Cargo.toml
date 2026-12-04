@@ -1,0 +1,48 @@
+[package]
+name = "lovelycarve-inference"
+description = "LovelyCarve inference component: Magika content types and PP-OCRv6 OCR on ONNX Runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "lovelycarve_inference"
+crate-type = ["cdylib"]
+
+[features]
+default = []
+# Native-preview OCR uses PP-OCRv6-tiny via oar-ocr on the same ONNX Runtime. `ocr` enables the CPU
+# baseline. `ocr-cuda` adds the NVIDIA CUDA provider with automatic CPU fallback and is used by the
+# Windows `*-full` recipes. macOS has no CUDA binaries, and full Unix builds enable `ocr`.
+ocr = ["dep:oar-ocr", "dep:oar-ocr-core", "dep:image"]
+ocr-cuda = ["ocr", "oar-ocr/cuda"]
+
+[dependencies]
+abi = { package = "lovelycarve-component-abi", path = "../abi" }
+# Decode file bytes to an `RgbImage` for oar-ocr. Use the same image 0.25 version as its transitive
+# dependency.
+image = { version = "0.25.10", optional = true }
+# Use PP-OCRv6-tiny for detection and recognition and share Magika's ort 2.0.0-rc.12. oar-ocr 0.10
+# requires rc.13, which conflicts with vendored Magika, so keep the compatible 0.7 dependencies for
+# now.
+oar-ocr = { version = "0.7.4", optional = true }
+# Name `OrtSessionConfig` and `OrtExecutionProvider` directly to configure CUDA first and CPU as a
+# fallback.
+oar-ocr-core = { version = "0.7.4", optional = true }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+# ONNX Runtime has no prebuilt library for Intel Macs (`x86_64-apple-darwin`). Their component omits
+# Magika and reports file-type identification as unsupported through `component.describe`. Other
+# platforms link ONNX Runtime statically.
+[target.'cfg(not(all(target_os = "macos", target_arch = "x86_64")))'.dependencies]
+magika = { path = "../../vendor/magika" }
+# Magika depends on ort and leaves linkage to the final library. The `download-binaries` feature
+# fetches and statically links ONNX Runtime at build time, so the component runs without a separate
+# ONNX Runtime DLL.
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["ndarray", "std", "download-binaries", "tls-native"] }
+
+[lints]
+workspace = true

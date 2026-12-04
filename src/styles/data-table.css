@@ -1,0 +1,101 @@
+/*
+ * The file list sets the visual baseline for application tables. Import these styles as scoped SFC
+ * styles to avoid affecting external viewers. A light band, secondary text, and regular weight
+ * distinguish the header. The virtual list depends on a fixed 36px row height. A subtle fill and a
+ * 1px accent outline mark the selected row.
+ */
+.data-table {
+  /*
+   * Outline color for the selected row. Sticky columns that draw their own background use it to
+   * complete their segment of the outline.
+   */
+  --row-selected-ring: color-mix(in srgb, var(--primary-color) 70%, transparent);
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-primary);
+}
+
+.data-table :where(th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--surface-tertiary) 60%, var(--surface-secondary));
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.data-table :where(td) {
+  box-sizing: border-box;
+  height: 36px;
+  padding: 5px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table tbody tr {
+  transition: background var(--transition-fast);
+}
+
+.data-table tbody tr:hover {
+  background: var(--surface-tertiary);
+}
+
+/*
+ * Draw the outline inside the row with a -1px offset. It has at least 3:1 contrast against the
+ * canvas in all three themes. In the light theme a subtle fill alone makes selected and hovered
+ * rows hard to distinguish. Rows with forensic states such as snapshots can keep their own fill
+ * and use the outline to indicate selection. Keyboard focus uses a solid accent outline in the
+ * next rule.
+ */
+.data-table tbody tr:is(.selected, .active, [data-selected], [aria-selected='true']) {
+  background: var(--sidebar-active-bg);
+  outline: 1px solid var(--row-selected-ring);
+  outline-offset: -1px;
+}
+
+.data-table tbody tr:focus-visible {
+  outline: 1px solid var(--primary-color);
+  outline-offset: -1px;
+}
+
+.data-table input[type='checkbox'] {
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+/*
+ * Use the secondary color for inline actions such as Locate, Recover, and Details. Switch to the
+ * accent color on row hover, selection, or keyboard focus. This keeps the actions visible and
+ * clickable without letting a full column of links compete with the table contents.
+ */
+.data-table tbody tr:not(:hover, :focus-within, .selected, .active, [data-selected], [aria-selected='true']) .ui-btn.link:not(:disabled) {
+  color: var(--text-secondary);
+}
+
+/*
+ * Placeholder rows retain the exact height computed by the virtual list and are excluded from
+ * normal row sizing and interactions.
+ */
+.data-table :where(.virtual-spacer, .vspacer) > td {
+  height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.data-table tbody tr:is(.virtual-spacer, .vspacer):hover {
+  background: transparent;
+}

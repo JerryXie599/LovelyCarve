@@ -1,0 +1,24 @@
+{
+  "bundle": {
+    "resources": {
+      "binaries/dokan2.dll": null,
+      "binaries/msvcp140.dll": null,
+      "binaries/msvcp140_1.dll": null,
+      "binaries/vcruntime140.dll": null,
+      "binaries/vcruntime140_1.dll": null,
+      "../plugins/linuxinfo/liblinuxinfo.dylib": "plugins/linuxinfo/liblinuxinfo.dylib",
+      "../plugins/linuxinfo/plugin.json": "plugins/linuxinfo/plugin.json",
+      "../plugins/linuxinfo/locales/en.toml": "plugins/linuxinfo/locales/en.toml"
+    },
+    "macOS": {
+      "minimumSystemVersion": "15.0",
+      "signingIdentity": "-",
+      "hardenedRuntime": false,
+      "files": {
+        "MacOS/liblovelycarve_inference.dylib": "target/release/liblovelycarve_inference.dylib",
+        "MacOS/lc-plugin-host": "../plugins/target/release/lc-plugin-host",
+        "MacOS/liblovelycarve_declarative.dylib": "../plugins/target/release/liblovelycarve_declarative.dylib"
+      }
+    }
+  }
+}
